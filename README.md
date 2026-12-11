@@ -47,17 +47,6 @@ cd Rina_Proxy
 ./gradlew assembleRelease
 ```
 
-### Keystore Configuration (Release Builds)
-
-Create `keystore.properties` in the project root (not committed):
-
-```properties
-storeFile=path/to/keystore.jks
-storePassword=your_store_password
-keyAlias=your_key_alias
-keyPassword=your_key_password
-```
-
 ## Architecture
 
 ```
