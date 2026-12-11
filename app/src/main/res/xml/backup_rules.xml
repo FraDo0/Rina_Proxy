@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Proxy profiles contain plaintext credentials; excluded from cloud backup -->
+    <exclude
+        domain="file"
+        path="datastore" />
+</full-backup-content>

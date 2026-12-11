@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rina Proxy</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_configs">Profiles</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_error">Error</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="home_no_profile">No profile selected</string>
+    <string name="home_no_profile_hint">Add a proxy profile to get started</string>
+    <string name="home_select_profile">Choose profile</string>
+    <string name="home_active_profile">Active profile</string>
+    <string name="home_upload">Upload</string>
+    <string name="home_download">Download</string>
+    <string name="home_connections">Sessions</string>
+    <string name="home_routing">Routing</string>
+    <string name="home_routing_all">All apps</string>
+    <plurals name="home_routing_allow">
+        <item quantity="one">%1$d app allowed</item>
+        <item quantity="other">%1$d apps allowed</item>
+    </plurals>
+    <plurals name="home_routing_disallow">
+        <item quantity="one">%1$d app bypassed</item>
+        <item quantity="other">%1$d apps bypassed</item>
+    </plurals>
+
+    <!-- Home: Emerald & Obsidian cockpit -->
+    <string name="home_status_protected">Protected</string>
+    <string name="home_status_handshaking">Handshaking…</string>
+    <string name="home_status_standby">Standby</string>
+    <string name="home_download_short">Down</string>
+    <string name="home_upload_short">Up</string>
+    <string name="home_switch_node">Switch active node</string>
+    <string name="home_manage_profiles">Manage all profiles →</string>
+    <string name="home_tile_refresh_hint">Tap to cycle sensitivity</string>
+    <string name="home_tile_gamemode_on">Priority keep-alive</string>
+    <string name="home_tile_gamemode_off">Standard routing</string>
+    <string name="home_tile_recovery_on">Spike recycle on</string>
+    <string name="home_tile_recovery_off">Manual reconnect</string>
+    <string name="qos_drawer_title">Traffic Control</string>
+
+    <!-- Profiles -->
+    <string name="profiles_title">Proxy profiles</string>
+    <string name="profiles_saved_count">%1$d saved</string>
+    <string name="profiles_empty">No profiles yet</string>
+    <string name="profiles_empty_hint">Tap + to add a SOCKS5 or HTTP proxy</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_type">Protocol</string>
+    <string name="profile_host">Server</string>
+    <string name="profile_port">Port</string>
+    <string name="profile_auth">Authentication</string>
+    <string name="profile_username">Username</string>
+    <string name="profile_password">Password</string>
+    <string name="profile_udp">Forward UDP over SOCKS5</string>
+    <string name="profile_udp_hint">Requires the proxy to support UDP ASSOCIATE. When off, UDP is dropped and DNS falls back to TCP.</string>
+    <string name="profile_in_use">In use</string>
+    <string name="profile_delete_title">Delete profile?</string>
+    <string name="profile_delete_message">“%1$s” will be removed permanently.</string>
+    <string name="profile_duplicate">Duplicate</string>
+    <string name="error_name_required">Name is required</string>
+    <string name="error_host_required">Server address is required</string>
+    <string name="error_port_invalid">Port must be between 1 and 65535</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Per-app proxy</string>
+    <string name="apps_mode">Mode</string>
+    <string name="apps_mode_all">All apps</string>
+    <string name="apps_mode_allow">Allow list</string>
+    <string name="apps_mode_disallow">Bypass list</string>
+    <string name="apps_mode_profiles">Profiles</string>
+    <string name="apps_mode_all_desc">Every app goes through the proxy</string>
+    <string name="apps_mode_allow_desc">Only selected apps go through the proxy</string>
+    <string name="apps_mode_disallow_desc">Selected apps bypass the proxy</string>
+    <string name="apps_mode_profiles_desc">Only apps selected in the active profile can access the proxy connection</string>
+    <string name="rename_app_profile">Rename Profile</string>
+    <string name="apps_search">Search apps</string>
+    <plurals name="apps_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="apps_show_system">Show system apps</string>
+    <string name="apps_select_all">Select all</string>
+    <string name="apps_clear">Clear</string>
+    <string name="apps_restart_hint">Changes apply after reconnecting</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Follow System</string>
+    <string name="settings_theme_onyx_gold">Obsidian (Dark)</string>
+    <string name="settings_theme_paper_mono">Emerald (Light)</string>
+    <string name="theme_name_emerald">Emerald</string>
+    <string name="theme_name_obsidian">Obsidian</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_desc">Use colors from your wallpaper (Android 12+)</string>
+    <string name="settings_network">Network</string>
+    <string name="settings_dns">DNS server</string>
+    <string name="settings_mtu">MTU</string>
+    <string name="settings_ipv6">Block IPv6</string>
+    <string name="settings_edit">Edit</string>
+    <string name="settings_bytes">Bytes</string>
+    <string name="dns_sheet_title">Upstream DNS resolver</string>
+    <string name="dns_active">Active</string>
+    <string name="dns_preset_cloudflare">Cloudflare DNS · Fast &amp; private</string>
+    <string name="dns_preset_cloudflare_secondary">Cloudflare Secondary</string>
+    <string name="dns_preset_google">Google Public DNS</string>
+    <string name="dns_preset_quad9">Quad9 Malware Blocking</string>
+    <string name="dns_custom_hint">Or enter a custom resolver:</string>
+    <string name="dns_custom_placeholder">e.g. 94.140.14.14</string>
+    <string name="dns_current_value">Current: %1$s</string>
+    <string name="settings_ipv6_desc">Capture IPv6 traffic in the tunnel and drop it, so it cannot leak around the proxy</string>
+    <string name="settings_bypass_lan">Bypass private networks</string>
+    <string name="settings_bypass_lan_desc">Send LAN traffic directly instead of through the proxy</string>
+    <string name="settings_auto_start">Start on boot</string>
+    <string name="settings_auto_start_desc">Reconnect the last profile after restart</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_reset">Reset to defaults</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">VPN status</string>
+    <string name="notif_channel_desc">Shows the tunnel state and traffic counters</string>
+    <string name="notif_connected_title">Connected · %1$s</string>
+    <string name="notif_connecting_title">Connecting…</string>
+    <string name="notif_traffic">↑ %1$s   ↓ %2$s</string>
+    <string name="notif_action_stop">Disconnect</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+
+    <!-- Logging -->
+    <string name="nav_logging">Logging</string>
+    <string name="log_title">Logging</string>
+    <string name="log_clear">Clear log</string>
+    <string name="log_empty">No activity yet</string>
+    <string name="log_empty_hint">Connect a profile to see DNS lookups and connections here</string>
+    <string name="log_scroll_to_bottom">Jump to latest</string>
+    <string name="log_filter_all">All</string>
+    <string name="log_filter_dns">DNS</string>
+    <string name="log_filter_connect">Connections</string>
+    <string name="log_filter_service">Tunnel</string>
+
+    <!-- DNS resolution -->
+    <string name="profile_dns_mode">DNS resolution</string>
+    <string name="dns_mode_proxy">Through proxy</string>
+    <string name="dns_mode_direct">Direct</string>
+    <string name="dns_mode_proxy_desc">Lookups go through the proxy — the local network cannot see them</string>
+    <string name="dns_mode_direct_desc">Lookups go out directly — faster, but visible to the local network</string>
+
+    <!-- Connectivity check -->
+    <string name="profile_test">Test connection</string>
+    <string name="profile_test_running">Testing…</string>
+    <string name="profile_test_success">Proxy reachable (%1$d ms)</string>
+
+    <!-- Auto stop -->
+    <string name="settings_stop_on_loss">Stop automatically</string>
+    <string name="settings_stop_on_loss_desc">Stop the tunnel when the underlying network is lost</string>
+    <string name="settings_per_app">Per-app proxy</string>
+
+    <!-- Ping & PingProxy Optimization -->
+    <string name="ping_ms">%1$d ms</string>
+    <string name="jitter_ms">Jitter %1$d ms</string>
+    <string name="loss_percent">Loss %1$.1f%%</string>
+    <string name="status_excellent">Excellent</string>
+    <string name="status_good">Good</string>
+    <string name="status_fair">Fair</string>
+    <string name="status_poor">Poor</string>
+    <string name="status_critical">Degraded</string>
+    <string name="status_unknown">Measuring…</string>
+    <string name="game_mode">Game Mode</string>
+    <string name="game_mode_desc">Priority routing &amp; aggressive keep-alive for games</string>
+    <string name="auto_recovery">Auto Recovery</string>
+    <string name="auto_recovery_desc">Lightweight tunnel recycle when ping spikes occur</string>
+    <string name="preset_low_latency">Low Latency</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_stable">Stable</string>
+    <string name="preset_title">Optimization Profile</string>
+    <string name="recovery_count_format">Recovered %1$d times</string>
+
+    <!-- Auto Refresh Modes -->
+    <string name="refresh_mode_title">Auto Refresh Sensitivity</string>
+    <string name="refresh_mode_off">Off</string>
+    <string name="refresh_mode_aggressive">Max</string>
+    <string name="refresh_mode_mild">Mild</string>
+    <string name="refresh_mode_soft">Soft</string>
+    <string name="refresh_hint_off">Auto refresh disabled</string>
+    <string name="refresh_hint_aggressive">Refreshes when ping reaches 100ms for 2 seconds</string>
+    <string name="refresh_hint_mild">Refreshes when ping reaches 200ms for 3 seconds</string>
+    <string name="refresh_hint_soft">Refreshes when ping reaches 300ms for 5 seconds</string>
+
+    <!-- About Section -->
+    <string name="settings_about_app_name">App Name</string>
+    <string name="settings_author">Author</string>
+    <string name="author_name">Francis Bayanado</string>
+
+    <!-- Upload Protection & Traffic Control -->
+    <string name="upload_protection_title">Upload Protection</string>
+    <string name="upload_protection_desc">Prevent heavy uploads from starving gaming, DNS and browsing traffic</string>
+    <string name="traffic_control_title">Traffic Control</string>
+    <string name="mode_adaptive">Adaptive</string>
+    <string name="mode_manual">Manual</string>
+    <string name="mode_unlimited">Max</string>
+    <string name="upload_ceiling">Upload Ceiling</string>
+    <string name="download_limit">Download Limit</string>
+    <string name="unlimited_label">Unlimited</string>
+    <string name="upload_ceiling_hint">Starting upload ceiling. Controller lowers it during latency spikes but never exceeds it.</string>
+    <string name="adaptive_control">Adaptive Control</string>
+    <string name="adaptive_control_desc">Dynamically calculate ideal upload rate limit based on queue delay</string>
+    <string name="upload_limit">Upload Limit</string>
+    <string name="upload_limit_format">%1$d KB/s</string>
+    <string name="target_queue_delay">Target Queue Delay</string>
+    <string name="target_queue_delay_format">%1$d ms</string>
+    <string name="fair_queuing">Fair Queuing (DRR)</string>
+    <string name="fair_queuing_desc">Deficit Round-Robin flow scheduling to ensure interactive traffic priority</string>
+    <string name="limit_input_hint_upload">Set upload speed limit in KB/s (enter 0 for Unlimited):</string>
+    <string name="limit_input_hint_download">Set download speed limit in KB/s (enter 0 for Unlimited):</string>
+    <string name="limit_input_label">Limit (KB/s)</string>
+    <string name="live_monitoring">Live Protection Monitoring</string>
+    <string name="stat_queue_delay">Queue Delay</string>
+    <string name="stat_baseline_ping">Baseline Ping</string>
+    <string name="stat_upload_cap">Upload Cap</string>
+    <string name="ms_format">%1$d ms</string>
+
+    <!-- Per App Profiles -->
+    <string name="app_profiles_title">Allowlist Profiles</string>
+    <string name="create_app_profile">Create Profile</string>
+    <string name="app_profile_name">Profile Name</string>
+    <string name="no_app_profiles">No allowlist profiles created yet</string>
+    <string name="delete_app_profile_confirm">Delete profile \"%1$s\"?</string>
+</resources>

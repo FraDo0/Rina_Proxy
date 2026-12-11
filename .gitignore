@@ -1,0 +1,42 @@
+# Gradle
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Logs
+*.log
+
+# Android
+app/release/
+*.apk
+*.ap_
+*.aab
+
+# Kotlin
+*.class
+
+# Gradle wrapper (keep the jar)
+!gradle/wrapper/gradle-wrapper.jar

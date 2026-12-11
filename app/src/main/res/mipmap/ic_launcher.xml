@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!--
+      Fallback icon for API 24/25. The whole canvas is shown here with no 72dp mask,
+      so the shield is scaled up 1.3x to visually match the cropped adaptive icon.
+    -->
+    <path
+        android:fillColor="#0F3D2E"
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z" />
+    <path
+        android:fillColor="#4ADE80"
+        android:pathData="M54,20.2 L80,30.6 L80,55.3 C80,71.55 68.3,84.55 54,90.4 C39.7,84.55 28,71.55 28,55.3 L28,30.6 Z" />
+    <path
+        android:fillColor="#0F3D2E"
+        android:pathData="M38.4,48.8 L56.6,48.8 L56.6,42.3 L69.6,54 L56.6,65.7 L56.6,59.2 L38.4,59.2 Z" />
+</vector>
