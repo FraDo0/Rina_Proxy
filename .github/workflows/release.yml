@@ -21,25 +21,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # The key never touches the repository: it is decoded into the runner's temporary
-      # directory and the properties file is written to the (ephemeral) workspace.
-      KEYSTORE_PATH: ${{ runner.temp }}/rinaproxy-release.jks
-      KEYSTORE_PROPS: ${{ github.workspace }}/keystore.properties
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Check out the tagged source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+
+      # The runner image no longer ships sdkmanager on PATH, so install the
+      # command-line tools first; this also accepts the SDK licences.
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK components
         run: |
@@ -54,6 +55,11 @@ jobs:
       #   KEY_PASSWORD     key password
       - name: Decode the signing key
         env:
+          # The key never touches the repository: it is decoded into the runner's
+          # temporary directory and the properties file is written to the
+          # (ephemeral) workspace.
+          KEYSTORE_PATH: ${{ runner.temp }}/rinaproxy-release.jks
+          KEYSTORE_PROPS: ${{ github.workspace }}/keystore.properties
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -123,7 +129,7 @@ jobs:
           fi
 
       - name: Upload the release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-${{ steps.version.outputs.name }}
           path: |
@@ -133,4 +139,7 @@ jobs:
 
       - name: Remove the signing material from the workspace
         if: always()
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/rinaproxy-release.jks
+          KEYSTORE_PROPS: ${{ github.workspace }}/keystore.properties
         run: rm -f "$KEYSTORE_PROPS" "$KEYSTORE_PATH"
