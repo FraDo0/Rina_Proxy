@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.frado0.rinaproxy.ui.theme.LocalRinaColors
-import io.github.frado0.rinaproxy.ui.theme.SfProFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaMonoFontFamily
 
 /** Group section title. */
 @Composable
@@ -35,6 +35,7 @@ fun SettingRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     titleColor: androidx.compose.ui.graphics.Color? = null,
+    subtitleMono: Boolean = false,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val rina = LocalRinaColors.current
@@ -58,7 +59,9 @@ fun SettingRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = if (subtitleMono) RinaMonoFontFamily else null,
+                    ),
                     color = rina.textSecondary,
                 )
             }
@@ -115,7 +118,7 @@ fun StatTile(
         Text(
             text = value,
             style = MaterialTheme.typography.titleSmall.copy(
-                fontFamily = SfProFontFamily,
+                fontFamily = RinaMonoFontFamily,
                 fontWeight = FontWeight.Bold,
             ),
             color = valueColor ?: rina.textPrimary,

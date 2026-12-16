@@ -23,7 +23,7 @@ val ObsidianWellBorder = Color(0x0FFFFFFF)   // 6% white
 val ObsidianText = Color(0xFFF8FAFC)
 val ObsidianText2 = Color(0xFF94A3B8)
 val ObsidianText3 = Color(0xFF64748B)
-val ObsidianSectionLabel = Color(0xFF38BDF8) // sky-400
+val ObsidianSectionLabel = Color(0xFF34D399) // emerald-400
 val ObsidianAccent = Color(0xFF34D399)       // emerald-400
 val ObsidianPillActiveBg = Color(0xFFF1F5F9)
 val ObsidianPillActiveFg = Color(0xFF090A0D)
@@ -83,6 +83,29 @@ data class RinaColors(
     val dockBg: Color,
     val dockBorder: Color,
     val divider: Color,
+    // Telemetry series: Down (sky), Up (violet), Ping (emerald)
+    val downColor: Color,
+    val upColor: Color,
+    val pingColor: Color,
+    // Featherweight toggle chips
+    val chipOnBg: Color,
+    val chipOnFg: Color,
+    val chipOnBorder: Color,
+    val chipOnDot: Color,
+    val chipOffBg: Color,
+    val chipOffFg: Color,
+    val chipOffBorder: Color,
+    val chipOffDot: Color,
+    // The active profile card
+    val activeCardBg: Color,
+    val activeCardBorder: Color,
+    // The central power core
+    val coreActiveBg: Color,
+    val coreActiveFg: Color,
+    val coreActiveBorder: Color,
+    val coreIdleBg: Color,
+    val coreIdleFg: Color,
+    val coreIdleBorder: Color,
     // Custom switch
     val switchOffTrack: Color,
     val switchOffTrackBorder: Color,
@@ -122,6 +145,25 @@ val ObsidianTokens = RinaColors(
     dockBg = ObsidianDockBg,
     dockBorder = Color(0x1AFFFFFF),
     divider = ObsidianWellBorder,
+    downColor = Color(0xFF38BDF8),   // sky-400
+    upColor = Color(0xFFA78BFA),     // violet-400
+    pingColor = Color(0xFF34D399),   // emerald-400
+    chipOnBg = Color(0x17FFFFFF),    // white / 9%
+    chipOnFg = Color(0xFFF1F5F9),    // slate-100
+    chipOnBorder = Color(0x33FFFFFF), // white / 20%
+    chipOnDot = Color(0xFFF1F5F9),
+    chipOffBg = ObsidianSurface,
+    chipOffFg = ObsidianText2,
+    chipOffBorder = ObsidianBorder,
+    chipOffDot = Color(0x8094A3B8),  // slate-400 / 50%
+    activeCardBg = Color(0x1434D399),    // emerald-500 / 8%
+    activeCardBorder = Color(0x6634D399), // emerald-400 / 40%
+    coreActiveBg = Color(0xFF10B981),    // emerald-500
+    coreActiveFg = Color(0xFF050608),    // obsidian-950
+    coreActiveBorder = Color(0xFF34D399), // emerald-400
+    coreIdleBg = ObsidianSurface,
+    coreIdleFg = Color(0xFFE2E8F0),      // slate-200
+    coreIdleBorder = Color(0x1AFFFFFF),   // white / 10%
     switchOffTrack = ObsidianWell,
     switchOffTrackBorder = Color(0x1AFFFFFF),
     switchOffThumb = Color(0xFF64748B),
@@ -160,6 +202,25 @@ val EmeraldTokens = RinaColors(
     dockBg = EmeraldDockBg,
     dockBorder = EmeraldBorder,
     divider = EmeraldBorder,
+    downColor = Color(0xFF0284C7),   // sky-700
+    upColor = Color(0xFF7C3AED),     // violet-600
+    pingColor = Color(0xFF059669),   // emerald-600
+    chipOnBg = Color(0x1A059669),    // emerald-600 / 10%
+    chipOnFg = Color(0xFF065F46),    // emerald-800
+    chipOnBorder = Color(0x59059669), // emerald-600 / 35%
+    chipOnDot = Color(0xFF059669),
+    chipOffBg = EmeraldSurface,
+    chipOffFg = EmeraldMuted,
+    chipOffBorder = EmeraldBorder,
+    chipOffDot = Color(0x8094A3B8),  // slate-400 / 50%
+    activeCardBg = Color(0xE6ECFDF5),    // emerald-50 / 90%
+    activeCardBorder = Color(0x80059669), // emerald-600 / 50%
+    coreActiveBg = Color(0xFF059669),    // emerald-600
+    coreActiveFg = Color(0xFFFFFFFF),
+    coreActiveBorder = Color(0xFF10B981), // emerald-500
+    coreIdleBg = EmeraldSurface,
+    coreIdleFg = EmeraldInk,
+    coreIdleBorder = EmeraldBorder,
     switchOffTrack = Color(0xFFDCE7E2),
     switchOffTrackBorder = Color(0xFFC8D8D1),
     switchOffThumb = Color(0xFFFFFFFF),

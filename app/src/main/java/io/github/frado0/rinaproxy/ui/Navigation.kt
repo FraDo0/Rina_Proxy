@@ -33,7 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Analytics
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -84,7 +85,7 @@ private enum class Destination(
 ) {
     HOME("home", R.string.nav_home, Icons.Rounded.Shield),
     PROFILES("profiles", R.string.nav_configs, Icons.Rounded.Dns),
-    LOGGING("logging", R.string.nav_logging, Icons.Rounded.Analytics),
+    LOGGING("logging", R.string.nav_logging, Icons.Rounded.BarChart),
     SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings),
 }
 
@@ -188,6 +189,9 @@ fun RinaRoot(viewModel: MainViewModel) {
                                 contentPadding = screenPadding,
                                 onToggleConnection = onToggleConnection,
                                 onNavigateToProfiles = { navigateTo(Destination.PROFILES) },
+                                onNavigateToPerApp = {
+                                    navController.navigate(ROUTE_PER_APP) { launchSingleTop = true }
+                                },
                             )
                         }
                         composable(Destination.PROFILES.route) {
@@ -255,8 +259,8 @@ private fun FloatingDock(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
-                .widthIn(max = 356.dp)
-                .height(62.dp),
+                .widthIn(max = 360.dp)
+                .height(58.dp),
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -325,7 +329,7 @@ private fun DockItem(
                     imageVector = destination.icon,
                     contentDescription = stringResource(destination.labelRes),
                     tint = if (selected) rina.pillActiveFg else rina.textSecondary,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(18.dp),
                 )
                 if (destination == Destination.LOGGING && tunnelActive && !selected) {
                     StatusDot(
@@ -343,7 +347,10 @@ private fun DockItem(
             ) {
                 Text(
                     text = stringResource(destination.labelRes),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                    ),
                     color = rina.pillActiveFg,
                     modifier = Modifier.padding(start = 6.dp),
                 )

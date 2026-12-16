@@ -2,6 +2,7 @@ package io.github.frado0.rinaproxy.ui.screens
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,7 +56,8 @@ import io.github.frado0.rinaproxy.ui.components.SettingRow
 import io.github.frado0.rinaproxy.ui.components.SwitchRow
 import io.github.frado0.rinaproxy.ui.components.ResponsiveContainer
 import io.github.frado0.rinaproxy.ui.theme.LocalRinaColors
-import io.github.frado0.rinaproxy.ui.theme.SfProFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaDisplayFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaMonoFontFamily
 
 /** Upstream DNS presets: the four public resolvers from the prototype. */
 private data class DnsPreset(val ip: String, val labelRes: Int)
@@ -105,7 +107,10 @@ fun SettingsScreen(
         ) {
             Text(
                 text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = RinaDisplayFontFamily,
+                    fontWeight = FontWeight.Bold,
+                ),
                 color = rina.textPrimary,
                 modifier = Modifier.padding(start = 4.dp),
             )
@@ -114,45 +119,50 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RinaSectionLabel(text = stringResource(R.string.settings_appearance))
                 RinaCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.settings_theme),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = rina.textPrimary,
-                        )
-                        Text(
-                            text = when (settings.themeMode) {
-                                ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
-                                ThemeMode.PAPER_MONO -> stringResource(R.string.settings_theme_paper_mono)
-                                ThemeMode.ONYX_GOLD -> stringResource(R.string.settings_theme_onyx_gold)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = rina.textSecondary,
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_theme),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = rina.textPrimary,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(
+                                    if (rina.isLight) {
+                                        R.string.settings_theme_paper_mono
+                                    } else {
+                                        R.string.settings_theme_onyx_gold
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = rina.textSecondary,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        // Segmented theme control
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .background(color = rina.well, shape = RoundedCornerShape(12.dp))
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            ThemeOptionButton(
+                            ThemeSegment(
                                 icon = Icons.Rounded.LightMode,
                                 label = stringResource(R.string.theme_name_emerald),
                                 selected = rina.isLight,
-                                selectedColors = rina.accent to Color.White,
                                 onClick = { viewModel.setThemeMode(ThemeMode.PAPER_MONO) },
-                                modifier = Modifier.weight(1f),
                             )
-                            ThemeOptionButton(
+                            ThemeSegment(
                                 icon = Icons.Rounded.DarkMode,
                                 label = stringResource(R.string.theme_name_obsidian),
                                 selected = !rina.isLight,
-                                selectedColors = rina.pillActiveBg to rina.pillActiveFg,
                                 onClick = { viewModel.setThemeMode(ThemeMode.ONYX_GOLD) },
-                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -166,7 +176,8 @@ fun SettingsScreen(
                     Column {
                         SettingRow(
                             title = stringResource(R.string.settings_per_app),
-                            subtitle = stringResource(settings.routingMode.summaryRes),
+                            subtitle = stringResource(settings.routingMode.summaryRes) +
+                                " · " + settings.selectedApps.size + " selected",
                             onClick = onOpenPerAppProxy,
                             trailing = {
                                 Icon(
@@ -181,43 +192,32 @@ fun SettingsScreen(
                         SettingRow(
                             title = stringResource(R.string.settings_dns),
                             subtitle = settings.dnsServer,
+                            subtitleMono = true,
                             onClick = { showDnsSheet = true },
                             trailing = {
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = rina.well,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.settings_edit),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = SfProFontFamily,
-                                            fontWeight = FontWeight.SemiBold,
-                                        ),
-                                        color = rina.sectionLabel,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = rina.textTertiary,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             },
                         )
                         GroupDivider()
                         SettingRow(
                             title = stringResource(R.string.settings_mtu),
                             subtitle = settings.mtu.toString(),
+                            subtitleMono = true,
                             onClick = { showMtuDialog = true },
                             trailing = {
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = rina.well,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.settings_bytes),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = SfProFontFamily,
-                                        ),
-                                        color = rina.textSecondary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    )
-                                }
+                                Text(
+                                    text = stringResource(R.string.settings_cycle),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = RinaMonoFontFamily,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                    color = rina.sectionLabel,
+                                )
                             },
                         )
                         GroupDivider()
@@ -280,6 +280,7 @@ fun SettingsScreen(
                         SettingRow(
                             title = stringResource(R.string.settings_version),
                             subtitle = versionInfo,
+                            subtitleMono = true,
                         )
                         GroupDivider()
                         SettingRow(
@@ -343,7 +344,7 @@ fun SettingsScreen(
                                 Text(
                                     text = preset.ip,
                                     style = MaterialTheme.typography.labelLarge.copy(
-                                        fontFamily = SfProFontFamily,
+                                        fontFamily = RinaMonoFontFamily,
                                         fontWeight = FontWeight.Bold,
                                     ),
                                     color = rina.textPrimary,
@@ -404,28 +405,24 @@ private fun GroupDivider() {
     ) {}
 }
 
+/** One half of the segmented theme control: an icon plus its name, highlighted when active. */
 @Composable
-private fun ThemeOptionButton(
+private fun ThemeSegment(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
-    selectedColors: Pair<Color, Color>,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val rina = LocalRinaColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) selectedColors.first else rina.pillInactiveBg,
-        contentColor = if (selected) selectedColors.second else rina.pillInactiveFg,
-        border = if (!selected) BorderStroke(1.dp, rina.cardBorder) else null,
-        modifier = modifier,
+        shape = RoundedCornerShape(9.dp),
+        color = if (selected) rina.pillActiveBg else Color.Transparent,
+        contentColor = if (selected) rina.pillActiveFg else rina.pillInactiveFg,
+        modifier = Modifier.height(32.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -434,7 +431,7 @@ private fun ThemeOptionButton(
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(5.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -516,5 +513,4 @@ private val AppRoutingMode.summaryRes: Int
         AppRoutingMode.ALL -> R.string.apps_mode_all
         AppRoutingMode.ALLOW -> R.string.apps_mode_allow
         AppRoutingMode.DISALLOW -> R.string.apps_mode_disallow
-        AppRoutingMode.PROFILES -> R.string.apps_mode_profiles
     }

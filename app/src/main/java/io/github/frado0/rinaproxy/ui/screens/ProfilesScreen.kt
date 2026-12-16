@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,7 +54,8 @@ import io.github.frado0.rinaproxy.ui.components.ExtendedPillButton
 import io.github.frado0.rinaproxy.ui.components.ResponsiveContainer
 import io.github.frado0.rinaproxy.ui.components.RinaCard
 import io.github.frado0.rinaproxy.ui.theme.LocalRinaColors
-import io.github.frado0.rinaproxy.ui.theme.SfProFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaDisplayFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaMonoFontFamily
 
 @Composable
 fun ProfilesScreen(
@@ -79,18 +81,32 @@ fun ProfilesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Text(
-                        text = stringResource(R.string.profiles_title),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = rina.textPrimary,
-                    )
-                    Spacer(Modifier.weight(1f))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.profiles_title),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = RinaDisplayFontFamily,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                            color = rina.textPrimary,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.profiles_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = rina.textSecondary,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.profiles_saved_count, profiles.size),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SfProFontFamily),
-                        color = rina.textSecondary,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = RinaMonoFontFamily,
+                            fontSize = 11.sp,
+                        ),
+                        color = rina.textTertiary,
                     )
                 }
 
@@ -118,7 +134,7 @@ fun ProfilesScreen(
                 }
             }
 
-            // Add button pinned to the bottom: floats above the pill navigation dock with comfortable spacing
+            // Add button pinned to the bottom: a centered capsule floating above the pill navigation dock
             ExtendedPillButton(
                 text = stringResource(R.string.profile_add),
                 icon = Icons.Rounded.Add,
@@ -127,8 +143,6 @@ fun ProfilesScreen(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .padding(bottom = contentPadding.calculateBottomPadding() + 10.dp),
             )
         }
@@ -183,37 +197,24 @@ private fun ProfileCard(
     onDelete: () -> Unit,
 ) {
     val rina = LocalRinaColors.current
-    // Light theme selected = solid emerald background + white text; dark theme keeps the soft emerald highlight
-    val solidSelected = selected && rina.isLight
     RinaCard(
         onClick = onSelect,
-        containerColor = when {
-            solidSelected -> rina.accent
-            selected -> rina.accentSoft
-            else -> null
-        },
-        borderColor = when {
-            solidSelected -> rina.accent
-            selected -> rina.accent.copy(alpha = 0.6f)
-            else -> null
-        },
+        containerColor = if (selected) rina.activeCardBg else null,
+        borderColor = if (selected) rina.activeCardBorder else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.Top,
         ) {
             // Radio selection indicator
             Box(
                 modifier = Modifier
+                    .padding(top = 2.dp)
                     .size(20.dp)
                     .border(
                         width = 2.dp,
-                        color = when {
-                            solidSelected -> Color.White
-                            selected -> rina.accent
-                            else -> rina.textTertiary
-                        },
+                        color = if (selected) rina.accent else rina.textTertiary,
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,
@@ -222,10 +223,7 @@ private fun ProfileCard(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(
-                                color = if (solidSelected) Color.White else rina.accent,
-                                shape = CircleShape,
-                            ),
+                            .background(color = rina.accent, shape = CircleShape),
                     )
                 }
             }
@@ -237,20 +235,24 @@ private fun ProfileCard(
                     Text(
                         text = profile.name.ifBlank { profile.host },
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = if (solidSelected) Color.White else rina.textPrimary,
+                        color = rina.textPrimary,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (selected) {
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(6.dp))
                         Surface(
                             shape = CircleShape,
-                            color = if (solidSelected) Color.White.copy(alpha = 0.25f) else rina.pillActiveBg,
+                            color = rina.accent,
                         ) {
                             Text(
                                 text = stringResource(R.string.profile_in_use),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = if (solidSelected) Color.White else rina.pillActiveFg,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp,
+                                ),
+                                color = rina.pillActiveFg,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                             )
                         }
@@ -260,38 +262,51 @@ private fun ProfileCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "${profile.host}:${profile.port}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SfProFontFamily),
-                        color = if (solidSelected) Color.White.copy(alpha = 0.85f) else rina.textSecondary,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = RinaMonoFontFamily,
+                            fontSize = 11.sp,
+                        ),
+                        color = rina.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.width(8.dp))
-                    ProtocolBadge(profile.type, onSolid = solidSelected)
+                    Spacer(Modifier.width(6.dp))
+                    ProtocolBadge(profile.type)
+                    if (profile.requiresAuth) {
+                        Spacer(Modifier.width(6.dp))
+                        AuthBadge()
+                    }
                 }
             }
 
-            val actionTint = if (solidSelected) Color.White.copy(alpha = 0.9f) else rina.textSecondary
-            IconButton(onClick = onEdit) {
-                Icon(
-                    Icons.Rounded.Edit,
-                    contentDescription = stringResource(R.string.profile_edit),
-                    tint = actionTint,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            IconButton(onClick = onDuplicate) {
-                Icon(
-                    Icons.Rounded.ContentCopy,
-                    contentDescription = stringResource(R.string.profile_duplicate),
-                    tint = actionTint,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Rounded.Delete,
-                    contentDescription = stringResource(R.string.delete),
-                    tint = actionTint,
-                    modifier = Modifier.size(18.dp),
-                )
+            Row(
+                modifier = Modifier.padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        Icons.Rounded.Edit,
+                        contentDescription = stringResource(R.string.profile_edit),
+                        tint = rina.textSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                IconButton(onClick = onDuplicate, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        Icons.Rounded.ContentCopy,
+                        contentDescription = stringResource(R.string.profile_duplicate),
+                        tint = rina.textSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        Icons.Rounded.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        tint = rina.danger,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
     }
@@ -299,10 +314,9 @@ private fun ProfileCard(
 
 /** Protocol badge: distinguishes SOCKS5 from HTTP at a glance, with fixed colors so theming doesn't wash it out. */
 @Composable
-private fun ProtocolBadge(type: ProxyType, onSolid: Boolean = false) {
+private fun ProtocolBadge(type: ProxyType) {
     val dark = !LocalRinaColors.current.isLight
     val (container, content) = when {
-        onSolid -> Color.White.copy(alpha = 0.22f) to Color.White
         type == ProxyType.SOCKS5 ->
             if (dark) Color(0x26F472B6) to Color(0xFFF9A8D4)
             else Color(0x1AD81B60) to Color(0xFFBE185D)
@@ -320,7 +334,34 @@ private fun ProtocolBadge(type: ProxyType, onSolid: Boolean = false) {
         Text(
             text = if (type == ProxyType.SOCKS5) "SOCKS5" else "HTTP",
             style = MaterialTheme.typography.labelSmall.copy(
-                fontFamily = SfProFontFamily,
+                fontFamily = RinaMonoFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp,
+            ),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+}
+
+/** AUTH badge: marks a profile that carries username/password credentials. */
+@Composable
+private fun AuthBadge() {
+    val dark = !LocalRinaColors.current.isLight
+    val (container, content) = if (dark) {
+        Color(0x26F59E0B) to Color(0xFFFCD34D)
+    } else {
+        Color(0x1AF59E0B) to Color(0xFF92400E)
+    }
+    Surface(
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, content.copy(alpha = 0.35f)),
+    ) {
+        Text(
+            text = "AUTH",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = RinaMonoFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 9.sp,
             ),
