@@ -25,9 +25,9 @@ android {
         minSdk = 24
         targetSdk = 36
         // Defaults for local builds. The release workflow overrides them from the git tag:
-        //   ./gradlew assembleRelease -PRINA_VERSION_NAME=1.0.4 -PRINA_VERSION_CODE=10004
-        versionCode = (project.findProperty("RINA_VERSION_CODE") as String?)?.toIntOrNull() ?: 10004
-        versionName = (project.findProperty("RINA_VERSION_NAME") as String?) ?: "1.0.4"
+        //   ./gradlew assembleRelease -PRINA_VERSION_NAME=1.0.5 -PRINA_VERSION_CODE=10005
+        versionCode = (project.findProperty("RINA_VERSION_CODE") as String?)?.toIntOrNull() ?: 10005
+        versionName = (project.findProperty("RINA_VERSION_NAME") as String?) ?: "1.0.5"
     }
 
     androidResources {

@@ -12,6 +12,21 @@ To cut the next release: rename the heading below to "## [x.y.z] - YYYY-MM-DD" a
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-16
+
+### Fixed
+
+- The notification icon is no longer an empty box. It was a silhouette of the whole
+  badge, which is a filled rounded square; it now shows the mark inside the badge,
+  drawn per density from `notif.png`.
+
+### Changed
+
+- The app is signed with a new release key. Android rejects an update whose signature
+  changed, so the 1.0.4 build has to be uninstalled before 1.0.5 can be installed.
+  Stored profiles and proxy credentials are lost with the uninstall: the credential
+  encryption key is device-bound and does not survive it.
+
 ## [1.0.4] - 2026-12-16
 
 ### Added

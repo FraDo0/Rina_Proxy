@@ -100,7 +100,7 @@ publish such a build.
 1. Update `CHANGELOG.md`: rename `[Unreleased]` to the version you are releasing and add an
    empty `[Unreleased]` heading above it.
 2. Update `versionName` (and `versionCode`) in `app/build.gradle.kts`.
-3. Merge to `master`, then tag: `git tag v1.0.4 && git push origin master --tags`.
+3. Merge to `master`, then tag: `git tag v1.0.5 && git push origin master --tags`.
 4. The `Release` workflow builds the signed APK and the Play bundle, verifies the signature and
    publishes the GitHub release with the checksum file. It needs the repository secrets
    `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
