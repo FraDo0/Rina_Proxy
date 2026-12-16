@@ -19,11 +19,11 @@ A modern Android VPN-based proxy application with per-app routing, traffic shapi
 
 | Emerald Theme (Connected) | Emerald Theme (Disconnected) |
 |:-------------------------:|:----------------------------:|
-| ![Emerald Connected](Emerald%20Connected.png) | ![Emerald Not Connected](Emerald%20Not%20Connected.png) |
+| ![Emerald Connected](Emerald2.jpg) | ![Emerald Not Connected](Emerald1.jpg) |
 
 | Obsidian Theme (Connected) | Obsidian Theme (Disconnected) |
 |:--------------------------:|:-----------------------------:|
-| ![Obsidian Connected](Obsidian%20Connected.png) | ![Obsidian Not Connected](Obsidian%20Not%20Connected.png) |
+| ![Obsidian Connected](Obsidian2.jpg) | ![Obsidian Not Connected](Obsidian1.jpg) |
 
 *The app supports multiple Material 3 dynamic color themes (Emerald, Obsidian) with distinct connected/disconnected states.*
 
