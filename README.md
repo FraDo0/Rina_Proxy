@@ -44,11 +44,11 @@
 
 | Emerald Theme (Connected) | Emerald Theme (Disconnected) |
 |:-------------------------:|:----------------------------:|
-| ![Emerald Connected](Emerald%20Connected.png) | ![Emerald Not Connected](Emerald%20Not%20Connected.png) |
+| ![Emerald connected](docs/Emerald1.jpg) | ![Emerald disconnected](docs/Emerald2.jpg) |
 
 | Obsidian Theme (Connected) | Obsidian Theme (Disconnected) |
 |:--------------------------:|:-----------------------------:|
-| ![Obsidian Connected](Obsidian%20Connected.png) | ![Obsidian Not Connected](Obsidian%20Not%20Connected.png) |
+| ![Obsidian connected](docs/Obsidian1.jpg) | ![Obsidian disconnected](docs/Obsidian2.jpg) |
 
 ## Downloads
 
