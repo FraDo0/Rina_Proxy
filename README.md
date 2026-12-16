@@ -44,11 +44,11 @@
 
 | Emerald Theme (Connected) | Emerald Theme (Disconnected) |
 |:-------------------------:|:----------------------------:|
-| ![Emerald connected](docs/Emerald1.jpg) | ![Emerald disconnected](docs/Emerald2.jpg) |
+| ![Emerald Connected](docs/Emerald2.jpg) | ![Emerald Not Connected](docs/Emerald1.jpg) |
 
 | Obsidian Theme (Connected) | Obsidian Theme (Disconnected) |
 |:--------------------------:|:-----------------------------:|
-| ![Obsidian connected](docs/Obsidian1.jpg) | ![Obsidian disconnected](docs/Obsidian2.jpg) |
+| ![Obsidian Connected](docs/Obsidian2.jpg) | ![Obsidian Not Connected](docs/Obsidian1.jpg) |
 
 ## Downloads
 
@@ -81,31 +81,12 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew assembleRelease
 ```
 
-### Keystore configuration (release builds)
+### Signing a release build
 
-The release variant reads its signing key from `keystore.properties` in the project root. Copy
-[`keystore.properties.template`](keystore.properties.template) and fill in the blanks:
+The release variant reads its signing key from `keystore.properties` in the project root, which
+is git-ignored. See [CONTRIBUTING.md](CONTRIBUTING.md#signing-a-release-build) for the setup
+and for how a release is cut.
 
-```properties
-storeFile=../rinaproxy-release.jks
-storePassword=your_store_password
-keyAlias=your_key_alias
-keyPassword=your_key_password
-```
-
-`keystore.properties` and the key file are git-ignored — never commit either one. Without the
-file the release variant falls back to the debug key, which is what F-Droid's build server
-does; such a build must not be published.
-
-### Cutting a release
-
-1. Rename `[Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) to the version you are releasing and
-   add an empty `[Unreleased]` heading above it.
-2. Update `versionName` / `versionCode` in [`app/build.gradle.kts`](app/build.gradle.kts).
-3. Merge to `master`, then tag: `git tag v1.0.4 && git push origin master --tags`.
-4. The `Release` workflow builds the signed APK and the bundle, verifies the signature and
-   publishes the GitHub release with the checksum file. It needs the repository secrets
-   `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
 
 ## Architecture
 
@@ -203,5 +184,5 @@ GitHub: [@FraDo0](https://github.com/FraDo0)
 
 - Android `VpnService` API documentation
 - Kotlin Coroutines for async flow control
-- Jetpack Compose & Material 3 for the modern UI
+- Jetpack Compose & Material 3 for modern UI
 - kotlinx.serialization for config persistence
