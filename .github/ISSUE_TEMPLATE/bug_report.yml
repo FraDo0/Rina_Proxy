@@ -1,0 +1,100 @@
+name: Bug report
+description: Something in Rina Proxy does not behave as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The version and Android build are the most useful details —
+        please fill in what you can.
+
+  - type: input
+    id: version
+    attributes:
+      label: Rina Proxy version
+      description: Settings -> About, or the version name of the APK you installed.
+      placeholder: "1.0.3"
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "Android 15 (API 35), Pixel 8"
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Manufacturer and model, if you are comfortable sharing it.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: Proxy protocol
+      options:
+        - SOCKS5
+        - HTTP CONNECT
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tls
+    attributes:
+      label: Is "Connect over TLS" enabled for the profile?
+      options:
+        - "Yes"
+        - "No"
+        - "Not applicable"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dns
+    attributes:
+      label: DNS resolution mode
+      options:
+        - Through the proxy
+        - Direct (local network)
+    validations:
+      required: true
+
+  - type: textarea
+    id: expectation
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the exact error message if the app showed one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log excerpt
+      description: |
+        Open the Logging tab and copy the relevant lines into this box.
+        The log never contains your proxy password, but please check before pasting.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed any credentials from the log excerpt
+        - label: I checked that the app is up to date
