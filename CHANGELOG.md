@@ -12,7 +12,7 @@ To cut the next release: rename the heading below to "## [x.y.z] - YYYY-MM-DD" a
 
 ## [Unreleased]
 
-## [1.0.3] - 2026-12-16
+## [1.0.4] - 2026-12-16
 
 ### Added
 
@@ -34,3 +34,7 @@ To cut the next release: rename the heading below to "## [x.y.z] - YYYY-MM-DD" a
 ### Fixed
 
 - The auto-scroll to the newest log line no longer stops after a burst of entries.
+
+## [1.0.3] - 2026-12-11
+
+- First public release.
