@@ -83,7 +83,7 @@ keyAlias=
 keyPassword=
 ```
 
-Copy `keystore.properties.template` to get started. **Never commit the key, the passwords or
+Create that file yourself and fill in the four values. **Never commit the key, the passwords or
 `keystore.properties`** — they are already in `.gitignore`. If you need a key of your own:
 
 ```bash
