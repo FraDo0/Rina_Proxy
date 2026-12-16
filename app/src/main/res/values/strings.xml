@@ -38,8 +38,20 @@
     <string name="home_status_standby">Standby</string>
     <string name="home_download_short">Down</string>
     <string name="home_upload_short">Up</string>
+    <string name="home_ping_short">Ping</string>
     <string name="home_switch_node">Switch active node</string>
     <string name="home_manage_profiles">Manage all profiles →</string>
+    <string name="home_toggle_theme">Switch theme</string>
+    <string name="home_core_connect">Connect</string>
+    <string name="home_core_active">Active</string>
+    <string name="home_core_linking">Linking</string>
+    <string name="home_established">Establishing Tunnel…</string>
+    <string name="home_chip_game">Game</string>
+    <string name="home_chip_recovery">Recovery</string>
+    <string name="home_chip_qos">QoS</string>
+    <string name="home_tuning_title">Tuning &amp; Shaping</string>
+    <string name="home_refresh_prefix">Refresh: %1$s</string>
+    <string name="home_per_app_routing">Per-App Routing →</string>
     <string name="home_tile_refresh_hint">Tap to cycle sensitivity</string>
     <string name="home_tile_gamemode_on">Priority keep-alive</string>
     <string name="home_tile_gamemode_off">Standard routing</string>
@@ -49,6 +61,7 @@
 
     <!-- Profiles -->
     <string name="profiles_title">Proxy profiles</string>
+    <string name="profiles_hint">Tap a server profile to activate or edit credentials</string>
     <string name="profiles_saved_count">%1$d saved</string>
     <string name="profiles_empty">No profiles yet</string>
     <string name="profiles_empty_hint">Tap + to add a SOCKS5 or HTTP proxy</string>
@@ -63,6 +76,10 @@
     <string name="profile_password">Password</string>
     <string name="profile_udp">Forward UDP over SOCKS5</string>
     <string name="profile_udp_hint">Requires the proxy to support UDP ASSOCIATE. When off, UDP is dropped and DNS falls back to TCP.</string>
+    <string name="profile_security">Security</string>
+    <string name="profile_tls">Connect over TLS</string>
+    <string name="profile_tls_hint">Encrypts the connection to the proxy, including your credentials. The proxy must present a valid certificate for its address.</string>
+    <string name="profile_tls_warning">Without TLS, your username and password travel to this proxy in plaintext</string>
     <string name="profile_in_use">In use</string>
     <string name="profile_delete_title">Delete profile?</string>
     <string name="profile_delete_message">“%1$s” will be removed permanently.</string>
@@ -76,13 +93,11 @@
     <string name="apps_mode">Mode</string>
     <string name="apps_mode_all">All apps</string>
     <string name="apps_mode_allow">Allow list</string>
-    <string name="apps_mode_disallow">Bypass list</string>
-    <string name="apps_mode_profiles">Profiles</string>
+    <string name="apps_mode_disallow">Block list</string>
     <string name="apps_mode_all_desc">Every app goes through the proxy</string>
-    <string name="apps_mode_allow_desc">Only selected apps go through the proxy</string>
-    <string name="apps_mode_disallow_desc">Selected apps bypass the proxy</string>
-    <string name="apps_mode_profiles_desc">Only apps selected in the active profile can access the proxy connection</string>
-    <string name="rename_app_profile">Rename Profile</string>
+    <string name="apps_mode_allow_desc">Only selected apps can connect to the internet; all other apps are blocked</string>
+    <string name="apps_mode_disallow_desc">Selected apps cannot connect to the internet; every other app goes through the proxy</string>
+    <string name="apps_mode_allow_unsupported">This Android version cannot tell which app owns a connection, so the allow list cannot block other apps. Update to Android 12 or newer for the full kill-switch.</string>
     <string name="apps_search">Search apps</string>
     <plurals name="apps_selected">
         <item quantity="one">%1$d selected</item>
@@ -91,7 +106,6 @@
     <string name="apps_show_system">Show system apps</string>
     <string name="apps_select_all">Select all</string>
     <string name="apps_clear">Clear</string>
-    <string name="apps_restart_hint">Changes apply after reconnecting</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -110,6 +124,8 @@
     <string name="settings_ipv6">Block IPv6</string>
     <string name="settings_edit">Edit</string>
     <string name="settings_bytes">Bytes</string>
+    <string name="settings_cycle">Cycle</string>
+    <string name="settings_theme_hint">Emerald (Light) or Obsidian (Dark)</string>
     <string name="dns_sheet_title">Upstream DNS resolver</string>
     <string name="dns_active">Active</string>
     <string name="dns_preset_cloudflare">Cloudflare DNS · Fast &amp; private</string>
@@ -144,14 +160,15 @@
     <!-- Logging -->
     <string name="nav_logging">Logging</string>
     <string name="log_title">Logging</string>
+    <string name="log_subtitle">Real-time packet &amp; resolver telemetry</string>
     <string name="log_clear">Clear log</string>
     <string name="log_empty">No activity yet</string>
     <string name="log_empty_hint">Connect a profile to see DNS lookups and connections here</string>
     <string name="log_scroll_to_bottom">Jump to latest</string>
     <string name="log_filter_all">All</string>
     <string name="log_filter_dns">DNS</string>
-    <string name="log_filter_connect">Connections</string>
-    <string name="log_filter_service">Tunnel</string>
+    <string name="log_filter_connect">TCP</string>
+    <string name="log_filter_service">VPN</string>
 
     <!-- DNS resolution -->
     <string name="profile_dns_mode">DNS resolution</string>
@@ -233,11 +250,4 @@
     <string name="stat_baseline_ping">Baseline Ping</string>
     <string name="stat_upload_cap">Upload Cap</string>
     <string name="ms_format">%1$d ms</string>
-
-    <!-- Per App Profiles -->
-    <string name="app_profiles_title">Allowlist Profiles</string>
-    <string name="create_app_profile">Create Profile</string>
-    <string name="app_profile_name">Profile Name</string>
-    <string name="no_app_profiles">No allowlist profiles created yet</string>
-    <string name="delete_app_profile_confirm">Delete profile \"%1$s\"?</string>
 </resources>

@@ -13,6 +13,8 @@ import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLSocket
 
 /**
  * Client for communicating with upstream HTTP / SOCKS5 proxies.
@@ -25,9 +27,8 @@ class ProxyClient(
 
     @Throws(IOException::class)
     fun connectTcp(destination: InetAddress, destinationPort: Int): Socket {
-        val socket = openProtectedSocket()
+        val socket = openConnectedSocket()
         try {
-            socket.connect(proxyAddress, CONNECT_TIMEOUT_MS)
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
             when (profile.type) {
@@ -45,9 +46,8 @@ class ProxyClient(
     @Throws(IOException::class)
     fun openUdpAssociate(): UdpAssociation {
         require(profile.type == ProxyType.SOCKS5) { "UDP ASSOCIATE is only supported by SOCKS5" }
-        val socket = openProtectedSocket()
+        val socket = openConnectedSocket()
         try {
-            socket.connect(proxyAddress, CONNECT_TIMEOUT_MS)
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.keepAlive = true
             negotiateAuth(socket.getInputStream(), socket.getOutputStream())
@@ -90,6 +90,48 @@ class ProxyClient(
             throw IOException("Failed to protect socket, tunnel may be closed")
         }
         return socket
+    }
+
+    /** Opens a protected socket, connects it to the proxy and upgrades it to TLS when the profile asks for it. */
+    private fun openConnectedSocket(): Socket {
+        val socket = openProtectedSocket()
+        try {
+            socket.connect(proxyAddress, CONNECT_TIMEOUT_MS)
+            // Bounds the TLS handshake as well as the protocol handshake that follows
+            socket.soTimeout = HANDSHAKE_TIMEOUT_MS
+            return tlsWrapIfNeeded(socket)
+        } catch (t: Throwable) {
+            runCatching { socket.close() }
+            throw t
+        }
+    }
+
+    /**
+     * Wraps the connected socket in TLS when the profile enables it.
+     *
+     * The certificate chain and the hostname are verified against the configured proxy host
+     * using the system trust store — there is deliberately no way to skip verification, since
+     * that would defeat the point of enabling TLS.
+     */
+    private fun tlsWrapIfNeeded(connected: Socket): Socket {
+        if (!profile.tls) return connected
+        val host = profile.host.trim()
+        if (host.isEmpty()) throw IOException("TLS enabled but no proxy host is configured")
+        val sslSocket = try {
+            val factory = javax.net.ssl.SSLContext.getDefault().socketFactory
+            factory.createSocket(connected, host, proxyAddress.port, true) as SSLSocket
+        } catch (e: Exception) {
+            throw IOException("Failed to start TLS to proxy: ${e.message}")
+        }
+        sslSocket.soTimeout = HANDSHAKE_TIMEOUT_MS
+        try {
+            sslSocket.startHandshake()
+            HttpsURLConnection.getDefaultHostnameVerifier().verify(host, sslSocket.session)
+        } catch (e: Exception) {
+            runCatching { sslSocket.close() }
+            throw IOException("TLS verification failed for proxy $host: ${e.message}")
+        }
+        return sslSocket
     }
 
     // ---------------------------------------------------------------- SOCKS5

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Profiles are encrypted with an AndroidKeyStore key (ProfileCipher); the key is
+         device-bound, so the ciphertext is unreadable anywhere else. -->
     <cloud-backup>
-        <!-- Proxy profiles contain plaintext credentials; excluded from cloud backup -->
         <exclude
             domain="file"
             path="datastore" />
     </cloud-backup>
-    <device-transfer>
-        <include
-            domain="file"
-            path="datastore" />
-    </device-transfer>
+    <!-- No device-transfer include: a transferred keystore key does not exist, so migrated
+         profiles could never be decrypted. Users re-enter their profiles on a new device. -->
 </data-extraction-rules>

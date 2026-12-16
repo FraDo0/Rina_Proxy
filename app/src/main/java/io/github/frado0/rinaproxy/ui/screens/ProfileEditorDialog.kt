@@ -75,6 +75,7 @@ fun ProfileEditorDialog(
     var port by remember { mutableStateOf(initial.port.toString()) }
     var username by remember { mutableStateOf(initial.username) }
     var password by remember { mutableStateOf(initial.password) }
+    var tls by remember { mutableStateOf(initial.tls) }
     var udpOverSocks by remember { mutableStateOf(initial.udpOverSocks) }
     var dnsMode by remember { mutableStateOf(initial.dnsMode) }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -95,6 +96,7 @@ fun ProfileEditorDialog(
         port = portNumber ?: 0,
         username = username.trim(),
         password = password,
+        tls = tls,
         udpOverSocks = udpOverSocks,
         dnsMode = dnsMode,
     )
@@ -240,6 +242,39 @@ fun ProfileEditorDialog(
                                 onCheckedChange = { udpOverSocks = it },
                             )
                         }
+                    }
+                }
+
+                EditorSection(stringResource(R.string.profile_security)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.profile_tls),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = rina.textPrimary,
+                            )
+                            Text(
+                                text = stringResource(R.string.profile_tls_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = rina.textSecondary,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        RinaSwitch(
+                            checked = tls,
+                            onCheckedChange = { tls = it },
+                        )
+                    }
+                    // Credentials reach the proxy in the clear unless TLS wraps the connection
+                    if (!tls && username.isNotBlank() && !host.trim().isLoopbackHost()) {
+                        Text(
+                            text = stringResource(R.string.profile_tls_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = rina.danger,
+                        )
                     }
                 }
 
@@ -426,3 +461,11 @@ private val DnsMode.descriptionRes: Int
         DnsMode.PROXY -> R.string.dns_mode_proxy_desc
         DnsMode.DIRECT -> R.string.dns_mode_direct_desc
     }
+
+/** Loopback hosts never leave the device, so plaintext credentials never reach the network. */
+private fun String.isLoopbackHost(): Boolean {
+    val value = trim().removePrefix("[").removeSuffix("]")
+    return value.equals("localhost", ignoreCase = true) ||
+        value == "::1" ||
+        value.startsWith("127.")
+}

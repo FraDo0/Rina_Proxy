@@ -26,7 +26,13 @@ enum class DnsMode {
     DIRECT,
 }
 
-/** A proxy profile. The password is stored in plaintext in app-private storage and excluded from cloud backup. */
+/**
+ * A proxy profile.
+ *
+ * Credentials are encrypted at rest with an AndroidKeyStore key ([io.github.frado0.rinaproxy.data.ProfileCipher])
+ * and excluded from cloud backup; the keystore key is device-bound, so the ciphertext only
+ * decrypts on the device that stored it.
+ */
 @Serializable
 data class ProxyProfile(
     val id: String,
@@ -36,29 +42,28 @@ data class ProxyProfile(
     val port: Int = 1080,
     val username: String = "",
     val password: String = "",
+    /** Wraps the connection to the proxy in TLS, protecting credentials and traffic on the path to it. */
+    val tls: Boolean = false,
     /** SOCKS5 only: whether to forward UDP via UDP ASSOCIATE. */
     val udpOverSocks: Boolean = true,
     val dnsMode: DnsMode = DnsMode.PROXY,
 ) {
     val requiresAuth: Boolean get() = username.isNotEmpty()
 
-    val summary: String get() = "${type.displayName}  ·  $host:$port"
+    val summary: String get() = "${type.displayName}${if (tls) " + TLS" else ""}  ·  $host:$port"
 }
 
-/** Per-app proxy mode. */
+/** Per-app proxy mode. Both non-ALL modes are enforced per connection by the engine's PerAppFirewall. */
 @Serializable
 enum class AppRoutingMode {
-    /** All apps are captured into the tunnel. */
+    /** All apps are captured into the tunnel and proxied. */
     ALL,
 
-    /** Only apps in the list are captured into the tunnel (VpnService.addAllowedApplication). */
+    /** Kill-switch allow list: only listed apps may connect, all other apps are denied. */
     ALLOW,
 
-    /** Apps in the list bypass the tunnel (VpnService.addDisallowedApplication). */
+    /** Kill-switch block list: listed apps are denied, all other apps connect through the proxy. */
     DISALLOW,
-
-    /** Custom Profiles routing: only apps checked in the currently selected Profile are captured into the tunnel. */
-    PROFILES,
 }
 
 /** Theme mode. */
@@ -122,14 +127,6 @@ enum class LimitMode {
     UNLIMITED,
 }
 
-/** User-defined per-app allow list rule profile */
-@Serializable
-data class AppProfile(
-    val id: String,
-    val name: String,
-    val selectedApps: Set<String> = emptySet(),
-)
-
 /** Global settings. */
 @Serializable
 data class AppSettings(
@@ -144,12 +141,8 @@ data class AppSettings(
     val stopOnNetworkLoss: Boolean = false,
     /** Default routing policy: all apps go through the proxy (ALL) */
     val routingMode: AppRoutingMode = AppRoutingMode.ALL,
-    /** Package names taking part in per-app rules; meaning depends on [routingMode]. */
+    /** Apps taking part in per-app rules; meaning depends on [routingMode]. */
     val selectedApps: Set<String> = emptySet(),
-    /** User-defined per-app allow list profiles */
-    val appProfiles: List<AppProfile> = emptyList(),
-    /** Currently active per-app allow list profile ID */
-    val activeAppProfileId: String? = null,
     /** Game mode: prioritizes very low latency, automatically routes non-game traffic */
     val gameModeEnabled: Boolean = false,
     /** Auto recovery: lightly refreshes the tunnel when latency jitter or packet loss is detected */
