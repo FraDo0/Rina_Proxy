@@ -1,7 +1,6 @@
 package io.github.frado0.rinaproxy.vpn
 
 import android.os.SystemClock
-import android.system.OsConstants
 import android.util.Log
 import io.github.frado0.rinaproxy.data.model.DnsMode
 import io.github.frado0.rinaproxy.data.model.ProxyProfile
@@ -46,7 +45,8 @@ class UdpSession(
     private val profile: ProxyProfile,
     private val protector: SocketProtector,
     private val tun: TunWriter,
-    private val appResolver: AppResolver?,
+    /** App owning this flow, resolved by the engine while the first datagram arrived. */
+    private val packageName: String?,
     private val speedLimitController: io.github.frado0.rinaproxy.vpn.shaper.SpeedLimitController? = null,
     private val onFinished: (SessionKey) -> Unit,
 ) {
@@ -54,9 +54,6 @@ class UdpSession(
     private val closed = AtomicBoolean(false)
     private val useSocksUdp = profile.type == ProxyType.SOCKS5 && profile.udpOverSocks
     private val isDns = key.destPort == DNS_PORT
-
-    private var packageResolved = false
-    private var cachedPackage: String? = null
 
     @Volatile
     private var association: UdpAssociation? = null
@@ -267,16 +264,7 @@ class UdpSession(
 
     private fun logDnsQuery(payload: ByteArray) {
         val question = DnsMessage.readQuestion(payload, 0, payload.size) ?: return
-        TunnelLog.dns("DNS ${question.typeName} ${question.name}", resolvePackage())
-    }
-
-    /** The UID lookup crosses processes, so it runs once per session. */
-    private fun resolvePackage(): String? {
-        if (!packageResolved) {
-            cachedPackage = appResolver?.resolve(OsConstants.IPPROTO_UDP, key)
-            packageResolved = true
-        }
-        return cachedPackage
+        TunnelLog.dns("DNS ${question.typeName} ${question.name}", packageName)
     }
 
     /** Feeds the A records of a DNS answer into the reverse-lookup table so later connection logs can show domain names. */

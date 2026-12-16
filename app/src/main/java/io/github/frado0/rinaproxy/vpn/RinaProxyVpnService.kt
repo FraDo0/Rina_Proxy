@@ -19,7 +19,6 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import io.github.frado0.rinaproxy.AppContainer
-import io.github.frado0.rinaproxy.data.model.AppRoutingMode
 import io.github.frado0.rinaproxy.data.model.AppSettings
 import io.github.frado0.rinaproxy.data.model.ProxyProfile
 import io.github.frado0.rinaproxy.ui.MainActivity
@@ -50,11 +49,19 @@ import java.net.Socket
 class RinaProxyVpnService : VpnService() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * Lazy: field initializers of a Service run before the system attaches the base
+     * context, and [AppResolver] needs a live context — eager init would crash the
+     * process the moment the service is created (i.e. on tapping connect).
+     */
+    private val firewall: PerAppFirewall by lazy { PerAppFirewall(AppResolver(this)) }
     private var engine: TunnelEngine? = null
     private var latencyMonitor: LatencyMonitor? = null
     private var autoRecoveryEngine: AutoRecoveryEngine? = null
     private var uploadProtection: io.github.frado0.rinaproxy.vpn.shaper.AdaptiveUploadProtection? = null
     private var notificationJob: Job? = null
+    private var telemetryJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val underlyingNetworks = mutableSetOf<Network>()
 
@@ -94,12 +101,24 @@ class RinaProxyVpnService : VpnService() {
         super.onDestroy()
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        // Keep the per-app firewall in step with list edits while the tunnel is up:
+        // new connections pick up the change immediately, no reconnect needed.
+        serviceScope.launch {
+            AppContainer.proxyRepository.settings.collect { settings ->
+                firewall.config = PerAppFirewall.Config(settings.routingMode, settings.selectedApps)
+            }
+        }
+    }
+
     // ------------------------------------------------------------ Start/stop
 
     private fun startTunnel() {
         if (engine != null) return
         serviceScope.launch {
             val (profile, settings) = AppContainer.proxyRepository.snapshot()
+            firewall.config = PerAppFirewall.Config(settings.routingMode, settings.selectedApps)
             if (profile == null || profile.host.isBlank()) {
                 failWith("No proxy profile selected")
                 return@launch
@@ -140,7 +159,7 @@ class RinaProxyVpnService : VpnService() {
                 proxyAddress = proxyAddress,
                 mtu = settings.mtu,
                 protector = protector,
-                appResolver = AppResolver(this@RinaProxyVpnService),
+                firewall = firewall,
                 speedLimitController = protection.speedLimitController,
             ).also { it.start() }
 
@@ -168,6 +187,7 @@ class RinaProxyVpnService : VpnService() {
 
             VpnStateHolder.onConnected(SystemClock.elapsedRealtime())
             TunnelLog.service("PROXY_READY", LogLevel.SUCCESS)
+            startTelemetryUpdates()
             startNotificationUpdates()
             if (settings.stopOnNetworkLoss) watchUnderlyingNetwork()
             Log.i(TAG, "Tunnel established: ${profile.summary}")
@@ -175,6 +195,8 @@ class RinaProxyVpnService : VpnService() {
     }
 
     private fun stopTunnel() {
+        telemetryJob?.cancel()
+        telemetryJob = null
         notificationJob?.cancel()
         notificationJob = null
         stopWatchingNetwork()
@@ -236,49 +258,19 @@ class RinaProxyVpnService : VpnService() {
             }
         }
 
-        applyPerAppRules(builder, settings)
+        applyPerAppRules(builder)
 
         return builder.establish() ?: error("System rejected VPN interface creation")
     }
 
-    private fun applyPerAppRules(builder: Builder, settings: AppSettings) {
-        val self = packageName
-        val allowSelected = settings.selectedApps.filterNot { it == self }
-
-        when (settings.routingMode) {
-            AppRoutingMode.ALL -> builder.excludeQuietly(self)
-
-            AppRoutingMode.ALLOW -> {
-                if (allowSelected.isNotEmpty()) {
-                    allowSelected.forEach { pkg ->
-                        runCatching { builder.addAllowedApplication(pkg) }
-                            .onFailure { Log.w(TAG, "Allowlist skipped uninstalled app: $pkg") }
-                    }
-                } else {
-                    runCatching { builder.addAllowedApplication("com.android.vending.nonexistent.pkg") }
-                }
-            }
-
-            AppRoutingMode.DISALLOW -> {
-                builder.excludeQuietly(self)
-                allowSelected.forEach { builder.excludeQuietly(it) }
-            }
-
-            AppRoutingMode.PROFILES -> {
-                val activeProfile = settings.appProfiles.firstOrNull { it.id == settings.activeAppProfileId }
-                val profileSelected = (activeProfile?.selectedApps ?: emptySet()).filterNot { it == self }
-
-                if (profileSelected.isNotEmpty()) {
-                    profileSelected.forEach { pkg ->
-                        runCatching { builder.addAllowedApplication(pkg) }
-                            .onFailure { Log.w(TAG, "Profile allowlist skipped uninstalled app: $pkg") }
-                    }
-                } else {
-                    // Strict isolation: if profile is empty or no apps selected, route dummy package so NO other apps access proxy!
-                    runCatching { builder.addAllowedApplication("com.android.vending.nonexistent.pkg") }
-                }
-            }
-        }
+    /**
+     * Captures every app into the tunnel except this one, so the engine's
+     * [PerAppFirewall] can enforce allow/block per connection. VpnService's own
+     * allow/disallow lists cannot express kill-switch semantics: apps they exclude
+     * merely bypass the tunnel and keep unfiltered direct internet.
+     */
+    private fun applyPerAppRules(builder: Builder) {
+        builder.excludeQuietly(packageName)
     }
 
     private fun Builder.excludeQuietly(packageName: String) {
@@ -340,20 +332,40 @@ class RinaProxyVpnService : VpnService() {
         ServiceCompat.startForeground(this, VpnNotifications.NOTIFICATION_ID, notification, type)
     }
 
+    /**
+     * Publishes the atomic traffic counters into [VpnStateHolder] once a second so the
+     * home tab's live speed readouts and graph advance at a steady cadence. This runs
+     * independently of the notification updater — a notification failure on OEM ROMs
+     * must never be able to freeze the speed metrics.
+     */
+    private fun startTelemetryUpdates() {
+        telemetryJob?.cancel()
+        telemetryJob = serviceScope.launch {
+            while (isActive) {
+                delay(TELEMETRY_INTERVAL_MS)
+                VpnStateHolder.publishCounters()
+                if (!VpnStateHolder.state.value.isActive) break
+            }
+        }
+    }
+
     private fun startNotificationUpdates() {
         notificationJob?.cancel()
         notificationJob = serviceScope.launch {
             val manager = getSystemService<NotificationManager>()
             while (isActive) {
                 delay(NOTIFICATION_INTERVAL_MS)
-                VpnStateHolder.publishCounters()
                 val state = VpnStateHolder.state.value
                 if (!state.isActive) break
                 if (NotificationManagerCompat.from(this@RinaProxyVpnService).areNotificationsEnabled()) {
-                    manager?.notify(
-                        VpnNotifications.NOTIFICATION_ID,
-                        VpnNotifications.build(this@RinaProxyVpnService, state),
-                    )
+                    try {
+                        manager?.notify(
+                            VpnNotifications.NOTIFICATION_ID,
+                            VpnNotifications.build(this@RinaProxyVpnService, state),
+                        )
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Notification update failed", e)
+                    }
                 }
             }
         }
@@ -371,6 +383,7 @@ class RinaProxyVpnService : VpnService() {
         private const val TUN_ADDRESS_V6 = "fd00:1:fd00:1:fd00:1:fd00:1"
         private const val TUN_PREFIX_V6 = 64
         private const val NOTIFICATION_INTERVAL_MS = 2_000L
+        private const val TELEMETRY_INTERVAL_MS = 1_000L
 
         fun start(context: Context) {
             val intent = Intent(context, RinaProxyVpnService::class.java).setAction(ACTION_START)

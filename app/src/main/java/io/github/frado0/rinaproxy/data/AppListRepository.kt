@@ -16,8 +16,7 @@ class AppListRepository(context: Context) {
 
     /**
      * Only returns apps that request the INTERNET permission — apps without it are
-     * pointless in the list, and [android.net.VpnService.Builder.addAllowedApplication]
-     * would have no effect on them anyway.
+     * pointless in the list, since they can never connect to the internet anyway.
      */
     suspend fun loadApps(): List<AppInfo> = withContext(Dispatchers.IO) {
         val pm = appContext.packageManager

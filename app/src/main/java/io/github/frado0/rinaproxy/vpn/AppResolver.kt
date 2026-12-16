@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Determines which app initiated a given connection.
  *
  * Uses [ConnectivityManager.getConnectionOwnerUid] to look up the owner UID of a
- * 4-tuple; that API only exists on Android 10+, older systems show "unknown app".
+ * 4-tuple; that API only exists on Android 12 (S)+, older systems show "unknown app".
  */
 class AppResolver(context: Context) {
 
@@ -24,7 +24,7 @@ class AppResolver(context: Context) {
     /** UID → package name. The lookup crosses processes, so cache it to avoid paying the cost per connection. */
     private val packagesByUid = ConcurrentHashMap<Int, String>()
 
-    val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     fun resolve(protocol: Int, key: SessionKey): String? {
         if (!isSupported) return null

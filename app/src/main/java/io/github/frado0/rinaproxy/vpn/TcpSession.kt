@@ -1,7 +1,6 @@
 package io.github.frado0.rinaproxy.vpn
 
 import android.os.SystemClock
-import android.system.OsConstants
 import android.util.Log
 import io.github.frado0.rinaproxy.vpn.log.LogLevel
 import io.github.frado0.rinaproxy.vpn.log.TunnelLog
@@ -45,7 +44,8 @@ class TcpSession(
     private val proxyClient: ProxyClient,
     private val tun: TunWriter,
     mtu: Int,
-    private val appResolver: AppResolver?,
+    /** App owning this connection, resolved by the engine while the initiating socket was live. */
+    private val packageName: String?,
     private val speedLimitController: io.github.frado0.rinaproxy.vpn.shaper.SpeedLimitController? = null,
     private val onFinished: (SessionKey) -> Unit,
 ) {
@@ -95,8 +95,6 @@ class TcpSession(
             peerWindow = syn.window
         }
         job = scope.launch(ioDispatcher) {
-            // The UID lookup must happen while the socket is still up, hence before the tunnel is established
-            val packageName = appResolver?.resolve(OsConstants.IPPROTO_TCP, key)
             val target = HostRegistry.describe(key.destIp, key.destPort)
 
             val connected = try {

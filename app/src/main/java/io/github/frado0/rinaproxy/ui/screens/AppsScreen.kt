@@ -17,24 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,12 +53,11 @@ import io.github.frado0.rinaproxy.data.model.AppRoutingMode
 import io.github.frado0.rinaproxy.ui.AppsViewModel
 import io.github.frado0.rinaproxy.ui.components.AppIcon
 import io.github.frado0.rinaproxy.ui.components.ResponsiveContainer
-import io.github.frado0.rinaproxy.ui.components.RinaCard
 import io.github.frado0.rinaproxy.ui.components.RinaPill
 import io.github.frado0.rinaproxy.ui.components.RinaSectionLabel
-import io.github.frado0.rinaproxy.ui.components.SwitchRow
+import io.github.frado0.rinaproxy.ui.components.RinaSwitch
 import io.github.frado0.rinaproxy.ui.theme.LocalRinaColors
-import io.github.frado0.rinaproxy.ui.theme.SfProFontFamily
+import io.github.frado0.rinaproxy.ui.theme.RinaMonoFontFamily
 
 @Composable
 fun AppsScreen(
@@ -79,11 +71,8 @@ fun AppsScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val showSystemApps by viewModel.showSystemApps.collectAsStateWithLifecycle()
 
-    var showCreateProfileDialog by remember { mutableStateOf(false) }
-    var profileToRenameId by remember { mutableStateOf<String?>(null) }
-    var profileToDeleteId by remember { mutableStateOf<String?>(null) }
-
     val selectionEnabled = settings.routingMode != AppRoutingMode.ALL
+    val checklistEnabled = selectionEnabled
 
     val visibleApps = remember(apps, query, showSystemApps) {
         val list = apps.orEmpty()
@@ -130,7 +119,7 @@ fun AppsScreen(
                 }
             }
 
-            // Mode selection: 2x2 pill grid
+            // Mode selection: pill row
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RinaSectionLabel(text = stringResource(R.string.apps_mode))
@@ -139,30 +128,21 @@ fun AppsScreen(
                             text = stringResource(R.string.apps_mode_all),
                             selected = settings.routingMode == AppRoutingMode.ALL,
                             onClick = { viewModel.setMode(AppRoutingMode.ALL) },
-                            contentPadding = 6.dp,
+                            contentPadding = 2.dp,
                             modifier = Modifier.weight(1f),
                         )
                         RinaPill(
                             text = stringResource(R.string.apps_mode_allow),
                             selected = settings.routingMode == AppRoutingMode.ALLOW,
                             onClick = { viewModel.setMode(AppRoutingMode.ALLOW) },
-                            contentPadding = 6.dp,
+                            contentPadding = 2.dp,
                             modifier = Modifier.weight(1f),
                         )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         RinaPill(
                             text = stringResource(R.string.apps_mode_disallow),
                             selected = settings.routingMode == AppRoutingMode.DISALLOW,
                             onClick = { viewModel.setMode(AppRoutingMode.DISALLOW) },
-                            contentPadding = 6.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        RinaPill(
-                            text = stringResource(R.string.apps_mode_profiles),
-                            selected = settings.routingMode == AppRoutingMode.PROFILES,
-                            onClick = { viewModel.setMode(AppRoutingMode.PROFILES) },
-                            contentPadding = 6.dp,
+                            contentPadding = 2.dp,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -172,107 +152,40 @@ fun AppsScreen(
                         color = rina.textSecondary,
                         modifier = Modifier.padding(start = 4.dp),
                     )
-                }
-            }
-
-            // Custom profiles management area (shown in PROFILES or ALLOW mode)
-            if (settings.routingMode == AppRoutingMode.PROFILES || settings.routingMode == AppRoutingMode.ALLOW) {
-                item {
-                    Spacer(Modifier.height(12.dp))
-                    RinaCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.app_profiles_title),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = rina.sectionLabel,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    text = "+ " + stringResource(R.string.create_app_profile),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = rina.sectionLabel,
-                                    modifier = Modifier
-                                        .clickable { showCreateProfileDialog = true }
-                                        .padding(4.dp),
-                                )
-                            }
-
-                            if (settings.appProfiles.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.no_app_profiles),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = rina.textSecondary,
-                                )
-                            } else {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(settings.appProfiles, key = { it.id }) { profile ->
-                                        val isSelected = settings.activeAppProfileId == profile.id
-                                        Surface(
-                                            onClick = { viewModel.selectAppProfile(profile.id) },
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (isSelected) rina.pillActiveBg else rina.pillInactiveBg,
-                                            contentColor = if (isSelected) rina.pillActiveFg else rina.pillInactiveFg,
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Text(
-                                                    text = profile.name + " (${profile.selectedApps.size})",
-                                                    style = MaterialTheme.typography.labelSmall.copy(
-                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                                    ),
-                                                )
-                                                IconButton(
-                                                    onClick = { profileToRenameId = profile.id },
-                                                    modifier = Modifier.size(22.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Rounded.Edit,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(13.dp),
-                                                    )
-                                                }
-                                                IconButton(
-                                                    onClick = { profileToDeleteId = profile.id },
-                                                    modifier = Modifier.size(22.dp),
-                                                ) {
-                                                    Icon(
-                                                        Icons.Rounded.Delete,
-                                                        contentDescription = null,
-                                                        tint = rina.danger,
-                                                        modifier = Modifier.size(13.dp),
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    // The allow list is a kill-switch: without per-connection ownership lookup
+                    // (Android 12+) it cannot actually block the apps that are not listed
+                    if (settings.routingMode == AppRoutingMode.ALLOW && !viewModel.perAppResolveSupported) {
+                        Text(
+                            text = stringResource(R.string.apps_mode_allow_unsupported),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = rina.danger,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
                     }
                 }
             }
 
             item {
-                SwitchRow(
-                    title = stringResource(R.string.apps_show_system),
-                    checked = showSystemApps,
-                    onCheckedChange = viewModel::setShowSystemApps,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.apps_show_system),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = rina.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    RinaSwitch(
+                        checked = showSystemApps,
+                        onCheckedChange = viewModel::setShowSystemApps,
+                    )
+                }
             }
 
-            if (selectionEnabled) {
+            if (checklistEnabled) {
                 item {
                     Spacer(Modifier.height(8.dp))
                     SearchField(
@@ -330,7 +243,7 @@ fun AppsScreen(
                         CircularProgressIndicator()
                     }
                 }
-            } else if (selectionEnabled) {
+            } else if (checklistEnabled) {
                 items(visibleApps, key = { it.packageName }) { app ->
                     AppRow(
                         app = app,
@@ -342,98 +255,6 @@ fun AppsScreen(
         }
     }
 
-    if (showCreateProfileDialog) {
-        var profileName by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showCreateProfileDialog = false },
-            title = { Text(stringResource(R.string.create_app_profile)) },
-            text = {
-                OutlinedTextField(
-                    value = profileName,
-                    onValueChange = { profileName = it },
-                    label = { Text(stringResource(R.string.app_profile_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.createAppProfile(profileName)
-                        showCreateProfileDialog = false
-                    },
-                ) {
-                    Text(stringResource(R.string.save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreateProfileDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
-
-    if (profileToRenameId != null) {
-        val targetProfile = settings.appProfiles.firstOrNull { it.id == profileToRenameId }
-        var newName by remember(targetProfile) { mutableStateOf(targetProfile?.name.orEmpty()) }
-        AlertDialog(
-            onDismissRequest = { profileToRenameId = null },
-            title = { Text(stringResource(R.string.rename_app_profile)) },
-            text = {
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    label = { Text(stringResource(R.string.app_profile_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        profileToRenameId?.let { id ->
-                            viewModel.renameAppProfile(id, newName)
-                        }
-                        profileToRenameId = null
-                    },
-                ) {
-                    Text(stringResource(R.string.save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { profileToRenameId = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
-
-    if (profileToDeleteId != null) {
-        val targetProfile = settings.appProfiles.firstOrNull { it.id == profileToDeleteId }
-        AlertDialog(
-            onDismissRequest = { profileToDeleteId = null },
-            title = { Text(stringResource(R.string.delete)) },
-            text = {
-                Text(stringResource(R.string.delete_app_profile_confirm, targetProfile?.name.orEmpty()))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        profileToDeleteId?.let(viewModel::deleteAppProfile)
-                        profileToDeleteId = null
-                    },
-                ) {
-                    Text(stringResource(R.string.delete), color = rina.danger)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { profileToDeleteId = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
 }
 
 /** Rounded search field: well background + embedded magnifier. */
@@ -512,7 +333,7 @@ private fun AppRow(
             )
             Text(
                 text = app.packageName,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SfProFontFamily),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = RinaMonoFontFamily),
                 color = rina.textSecondary,
                 maxLines = 1,
             )
@@ -550,5 +371,4 @@ private val AppRoutingMode.descriptionRes: Int
         AppRoutingMode.ALL -> R.string.apps_mode_all_desc
         AppRoutingMode.ALLOW -> R.string.apps_mode_allow_desc
         AppRoutingMode.DISALLOW -> R.string.apps_mode_disallow_desc
-        AppRoutingMode.PROFILES -> R.string.apps_mode_profiles_desc
     }

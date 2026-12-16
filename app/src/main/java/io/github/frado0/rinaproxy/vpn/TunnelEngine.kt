@@ -43,7 +43,7 @@ class TunnelEngine(
     proxyAddress: InetSocketAddress,
     private val mtu: Int,
     private val protector: SocketProtector,
-    private val appResolver: AppResolver?,
+    private val firewall: PerAppFirewall?,
     val speedLimitController: io.github.frado0.rinaproxy.vpn.shaper.SpeedLimitController? = null,
 ) : TunWriter {
 
@@ -134,6 +134,14 @@ class TunnelEngine(
             return
         }
 
+        // Per-app allow/block: resolve the owner while the initiating socket is still up,
+        // and refuse the connection outright instead of opening a proxy session for it.
+        val packageName = firewall?.resolveApp(PROTO_TCP, key)
+        if (firewall?.shouldBlock(packageName) == true) {
+            sendReset(key, tcp)
+            return
+        }
+
         val session = TcpSession(
             key = key,
             scope = scope,
@@ -141,7 +149,7 @@ class TunnelEngine(
             proxyClient = proxyClient,
             tun = this,
             mtu = mtu,
-            appResolver = appResolver,
+            packageName = packageName,
             speedLimitController = speedLimitController,
             onFinished = { tcpSessions.remove(it) },
         )
@@ -163,6 +171,12 @@ class TunnelEngine(
 
         val session = udpSessions[key] ?: run {
             if (udpSessions.size >= MAX_UDP_SESSIONS) return
+
+            // Same per-app check as TCP: resolve on the first datagram, then refuse
+            // to forward anything for a blocked app's flow.
+            val packageName = firewall?.resolveApp(PROTO_UDP, key)
+            if (firewall?.shouldBlock(packageName) == true) return
+
             val created = UdpSession(
                 key = key,
                 scope = scope,
@@ -171,7 +185,7 @@ class TunnelEngine(
                 profile = profile,
                 protector = protector,
                 tun = this,
-                appResolver = appResolver,
+                packageName = packageName,
                 speedLimitController = speedLimitController,
                 onFinished = { udpSessions.remove(it) },
             )

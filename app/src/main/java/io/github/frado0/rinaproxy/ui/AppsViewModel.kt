@@ -1,5 +1,6 @@
 package io.github.frado0.rinaproxy.ui
 
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -8,7 +9,6 @@ import io.github.frado0.rinaproxy.AppContainer
 import io.github.frado0.rinaproxy.data.AppListRepository
 import io.github.frado0.rinaproxy.data.ProxyRepository
 import io.github.frado0.rinaproxy.data.model.AppInfo
-import io.github.frado0.rinaproxy.data.model.AppProfile
 import io.github.frado0.rinaproxy.data.model.AppRoutingMode
 import io.github.frado0.rinaproxy.data.model.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class AppsViewModel(
     private val repository: ProxyRepository,
@@ -35,6 +34,12 @@ class AppsViewModel(
     private val _showSystemApps = MutableStateFlow(false)
     val showSystemApps: StateFlow<Boolean> = _showSystemApps.asStateFlow()
 
+    /**
+     * Telling which app owns a connection needs [android.net.ConnectivityManager.getConnectionOwnerUid]
+     * (API 31+). Below that the allow-list kill-switch cannot be enforced, so the UI says so.
+     */
+    val perAppResolveSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
     val settings: StateFlow<AppSettings> = repository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
 
@@ -51,59 +56,8 @@ class AppsViewModel(
     }
 
     fun setMode(mode: AppRoutingMode) {
-        viewModelScope.launch { repository.updateSettings { it.copy(routingMode = mode) } }
-    }
-
-    fun createAppProfile(name: String) {
-        if (name.isBlank()) return
         viewModelScope.launch {
-            repository.updateSettings { current ->
-                val newProfile = AppProfile(id = UUID.randomUUID().toString(), name = name.trim())
-                val updatedProfiles = current.appProfiles + newProfile
-                current.copy(
-                    appProfiles = updatedProfiles,
-                    activeAppProfileId = newProfile.id,
-                    selectedApps = newProfile.selectedApps,
-                )
-            }
-        }
-    }
-
-    fun selectAppProfile(profileId: String) {
-        viewModelScope.launch {
-            repository.updateSettings { current ->
-                val target = current.appProfiles.firstOrNull { it.id == profileId }
-                current.copy(
-                    activeAppProfileId = profileId,
-                    selectedApps = target?.selectedApps ?: emptySet(),
-                )
-            }
-        }
-    }
-
-    fun renameAppProfile(profileId: String, newName: String) {
-        if (newName.isBlank()) return
-        viewModelScope.launch {
-            repository.updateSettings { current ->
-                val updatedProfiles = current.appProfiles.map { prof ->
-                    if (prof.id == profileId) prof.copy(name = newName.trim()) else prof
-                }
-                current.copy(appProfiles = updatedProfiles)
-            }
-        }
-    }
-
-    fun deleteAppProfile(profileId: String) {
-        viewModelScope.launch {
-            repository.updateSettings { current ->
-                val updatedProfiles = current.appProfiles.filterNot { it.id == profileId }
-                val nextActive = updatedProfiles.firstOrNull()
-                current.copy(
-                    appProfiles = updatedProfiles,
-                    activeAppProfileId = nextActive?.id,
-                    selectedApps = nextActive?.selectedApps ?: emptySet(),
-                )
-            }
+            repository.updateSettings { it.copy(routingMode = mode) }
         }
     }
 
@@ -112,16 +66,7 @@ class AppsViewModel(
             repository.updateSettings { current ->
                 val updatedApps = current.selectedApps.toMutableSet()
                 if (!updatedApps.add(packageName)) updatedApps.remove(packageName)
-
-                val activeId = current.activeAppProfileId
-                val updatedProfiles = current.appProfiles.map { prof ->
-                    if (prof.id == activeId) prof.copy(selectedApps = updatedApps) else prof
-                }
-
-                current.copy(
-                    selectedApps = updatedApps,
-                    appProfiles = updatedProfiles,
-                )
+                current.copy(selectedApps = updatedApps)
             }
         }
     }
@@ -129,25 +74,14 @@ class AppsViewModel(
     fun selectAll(packages: List<String>) {
         viewModelScope.launch {
             repository.updateSettings { current ->
-                val updatedApps = current.selectedApps + packages
-                val activeId = current.activeAppProfileId
-                val updatedProfiles = current.appProfiles.map { prof ->
-                    if (prof.id == activeId) prof.copy(selectedApps = updatedApps) else prof
-                }
-                current.copy(selectedApps = updatedApps, appProfiles = updatedProfiles)
+                current.copy(selectedApps = current.selectedApps + packages)
             }
         }
     }
 
     fun clearSelection() {
         viewModelScope.launch {
-            repository.updateSettings { current ->
-                val activeId = current.activeAppProfileId
-                val updatedProfiles = current.appProfiles.map { prof ->
-                    if (prof.id == activeId) prof.copy(selectedApps = emptySet()) else prof
-                }
-                current.copy(selectedApps = emptySet(), appProfiles = updatedProfiles)
-            }
+            repository.updateSettings { it.copy(selectedApps = emptySet()) }
         }
     }
 
